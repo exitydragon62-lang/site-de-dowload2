@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Fases com Anúncios</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .phase-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .phase-dot {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+
+        .phase-dot.active {
+            background: #667eea;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .phase-dot.completed {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .ad-container {
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed #ddd;
+            position: relative;
+        }
+
+        .ad-placeholder {
+            text-align: center;
+            color: #666;
+        }
+
+        .ad-placeholder .icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .ad-badge {
+            background: #ff6b6b;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
+        .timer-container {
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .timer {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.1s linear;
+            width: 0%;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn.success {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+        }
+
+        .phase-content {
+            display: none;
+            text-align: center;
+        }
+
+        .phase-content.active {
+            display: block;
+        }
+
+        .phase-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .phase-description {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .counter {
+            font-size: 14px;
+            color: #999;
+            margin-top: 10px;
+        }
+
+        .ad-click-area {
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .phase-dot {
+                width: 30px;
+                height: 30px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Indicador de Fases -->
+        <div class="phase-indicator">
+            <div class="phase-dot active" id="dot1">1</div>
+            <div class="phase-dot" id="dot2">2</div>
+            <div class="phase-dot" id="dot3">3</div>
+        </div>
+
+        <!-- Fase 1 -->
+        <div class="phase-content active" id="phase1">
+            <div class="phase-title">🎯 Fase 1</div>
+            <div class="phase-description">Clique no anúncio e aguarde 3 segundos para avançar</div>
+            
+            <div class="ad-container" id="ad1">
+                <div class="ad-badge">PUBLICIDADE</div>
+                <div class="ad-click-area" onclick="handleAdClick(1)">
+                    <div class="ad-placeholder">
+                        <div class="icon">📱</div>
+                        <h3>Anúncio Patrocinado</h3>
+                        <p>Clique aqui para ver a oferta</p>
+                        <small style="color: #999;">(Isso é um simulação - aqui vai seu AdSense)</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timer-container">
+                <div class="timer" id="timer1">⏱️ 0s</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress1"></div>
+                </div>
+            </div>
+
+            <button class="btn" id="btn1" disabled>⏳ Aguardando clique...</button>
+        </div>
+
+        <!-- Fase 2 -->
+        <div class="phase-content" id="phase2">
+            <div class="phase-title">🚀 Fase 2</div>
+            <div class="phase-description">Clique no anúncio e aguarde 3 segundos para avançar</div>
+            
+            <div class="ad-container" id="ad2">
+                <div class="ad-badge">PUBLICIDADE</div>
+                <div class="ad-click-area" onclick="handleAdClick(2)">
+                    <div class="ad-placeholder">
+                        <div class="icon">💻</div>
+                        <h3>Anúncio Patrocinado</h3>
+                        <p>Clique aqui para ver a oferta</p>
+                        <small style="color: #999;">(Isso é um simulação - aqui vai seu AdSense)</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timer-container">
+                <div class="timer" id="timer2">⏱️ 0s</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress2"></div>
+                </div>
+            </div>
+
+            <button class="btn" id="btn2" disabled>⏳ Aguardando clique...</button>
+        </div>
+
+        <!-- Fase 3 -->
+        <div class="phase-content" id="phase3">
+            <div class="phase-title">🏆 Fase 3</div>
+            <div class="phase-description">Última etapa! Clique no anúncio e aguarde 3 segundos</div>
+            
+            <div class="ad-container" id="ad3">
+                <div class="ad-badge">PUBLICIDADE</div>
+                <div class="ad-click-area" onclick="handleAdClick(3)">
+                    <div class="ad-placeholder">
+                        <div class="icon">🌟</div>
+                        <h3>Anúncio Patrocinado</h3>
+                        <p>Clique aqui para ver a oferta</p>
+                        <small style="color: #999;">(Isso é um simulação - aqui vai seu AdSense)</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timer-container">
+                <div class="timer" id="timer3">⏱️ 0s</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress3"></div>
+                </div>
+            </div>
+
+            <button class="btn" id="btn3" disabled>⏳ Aguardando clique...</button>
+        </div>
+
+        <!-- Botão de redirecionamento (aparece após fase 3) -->
+        <button class="btn success" id="redirectBtn" style="display: none;" onclick="redirectToGitHub()">
+            🎉 Ir para o GitHub!
+        </button>
+    </div>
+
+    <script>
+        // Estados das fases
+        const phases = {
+            1: { timer: 0, isActive: false, isCompleted: false, interval: null },
+            2: { timer: 0, isActive: false, isCompleted: false, interval: null },
+            3: { timer: 0, isActive: false, isCompleted: false, interval: null }
+        };
+
+        let currentPhase = 1;
+        const REQUIRED_TIME = 3; // segundos
+
+        // Função para lidar com clique no anúncio
+        function handleAdClick(phase) {
+            if (phases[phase].isCompleted) return;
+            
+            // Abre o anúncio em uma nova guia (simulação)
+            // Na prática, aqui você colocaria o link do AdSense
+            window.open('https://www.google.com/adsense', '_blank');
+            
+            // Inicia o timer se não estiver ativo
+            if (!phases[phase].isActive) {
+                phases[phase].isActive = true;
+                phases[phase].timer = 0;
+                
+                // Atualiza o botão
+                const btn = document.getElementById(btn${phase});
+                btn.disabled = true;
+                btn.textContent = '⏳ Aguardando 3 segundos...';
+                
+                // Inicia o intervalo
+                phases[phase].interval = setInterval(() => {
+                    phases[phase].timer += 0.1;
+                    const progress = Math.min((phases[phase].timer / REQUIRED_TIME) * 100, 100);
+                    
+                    // Atualiza timer
+                    document.getElementById(timer${phase}).textContent = 
+                        ⏱️ ${Math.min(phases[phase].timer.toFixed(1), REQUIRED_TIME)}s / ${REQUIRED_TIME}s;
+                    
+                    // Atualiza barra de progresso
+                    document.getElementById(progress${phase}).style.width = ${progress}%;
+                    
+                    // Verifica se completou o tempo
+                    if (phases[phase].timer >= REQUIRED_TIME) {
+                        clearInterval(phases[phase].interval);
+                        phases[phase].isCompleted = true;
+                        phases[phase].isActive = false;
+                        
+                        // Atualiza botão
+                        btn.disabled = false;
+                        btn.textContent = '✅ Avançar para próxima fase';
+                        btn.classList.add('success');
+                        
+                        // Atualiza dot
+                        document.getElementById(dot${phase}).classList.add('completed');
+                        
+                        // Se for a fase 3, mostra botão de redirecionamento
+                        if (phase === 3) {
+                            document.getElementById('redirectBtn').style.display = 'block';
+                        }
+                    }
+                }, 100);
+            }
+        }
+
+        // Função para avançar fase
+        document.querySelectorAll('.btn:not(#redirectBtn)').forEach((btn, index) => {
+            btn.addEventListener('click', function() {
+                const phase = index + 1;
+                if (phases[phase].isCompleted) {
+                    if (phase < 3) {
+                        // Avança para próxima fase
+                        document.getElementById(phase${phase}).classList.remove('active');
+                        document.getElementById(phase${phase + 1}).classList.add('active');
+                        document.getElementById(dot${phase + 1}).classList.add('active');
+                        currentPhase = phase + 1;
+                    }
+                }
+            });
+        });
+
+        // Função de redirecionamento
+        function redirectToGitHub() {
+            // Aqui você pode mudar para o site que desejar
+            window.location.href = 'https://github.com';
+        }
+
+        // Previne que o usuário avance sem completar
+        document.querySelectorAll('.phase-content').forEach((content, index) => {
+            const phase = index + 1;
+            // Não permite mudar de fase clicando nos dots
+            document.getElementById(dot${phase}).addEventListener('click', function() {
+                // Apenas visual, não permite navegação
+            });
+        });
+
+        console.log('Sistema de fases com anúncios carregado!');
+        console.log('Configure seus anúncios do Google AdSense nos placeholders.');
+    </script>
+</body>
+</html>
